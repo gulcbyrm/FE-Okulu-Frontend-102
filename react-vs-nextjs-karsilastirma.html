@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>React vs Next.js — Karşılaştırma & Karar Rehberi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:            #0d1117;
+      --bg-card:       #161b22;
+      --bg-code:       #1c2128;
+      --border:        #30363d;
+      --border-subtle: #21262d;
+      --text:          #e6edf3;
+      --text-2:        #8b949e;
+      --text-muted:    #6e7681;
+      --react:         #61dafb;
+      --react-bg:      #0a2436;
+      --next:          #00d8ff;
+      --next-bg:       #001a2a;
+      --green:         #3fb950;
+      --orange:        #ffa657;
+      --red:           #ff7b72;
+      --purple:        #bc8cff;
+      --yellow:        #f6c90e;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ── HEADER ─────────────────────────────────────────── */
+    .header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+    }
+    .header-eyebrow {
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      background: linear-gradient(90deg, var(--react), var(--next));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+    .header h1 { font-size: 22px; font-weight: 700; }
+    .header-badges { display: flex; gap: 10px; align-items: center; }
+    .badge {
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px; font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      border: 1px solid;
+    }
+    .badge-react { background: var(--react-bg); border-color: var(--react); color: var(--react); }
+    .badge-next  { background: var(--next-bg);  border-color: var(--next);  color: var(--next); }
+
+    /* ── NAV ─────────────────────────────────────────────── */
+    .side-nav {
+      position: fixed; right: 24px; top: 50%;
+      transform: translateY(-50%);
+      display: flex; flex-direction: column; gap: 8px;
+      z-index: 50;
+    }
+    .side-nav a {
+      display: flex; align-items: center; gap: 8px;
+      text-decoration: none; color: var(--text-muted);
+      font-size: 11px; font-weight: 500; transition: color 0.2s;
+    }
+    .side-nav a:hover { color: var(--text); }
+    .nav-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--border); flex-shrink: 0;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .side-nav a:hover .nav-dot { background: var(--react); transform: scale(1.4); }
+    .nav-label { display: none; }
+    .side-nav a:hover .nav-label { display: inline; }
+
+    /* ── MAIN ────────────────────────────────────────────── */
+    .main { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    /* ── SECTION TITLE ───────────────────────────────────── */
+    .section-heading {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 20px; margin-top: 12px;
+    }
+    .section-heading h2 { font-size: 20px; font-weight: 700; }
+    .section-heading .tag {
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--text-muted); padding-top: 2px;
+    }
+    .section-heading::before {
+      content: '';
+      display: block; width: 4px; height: 24px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--react), var(--next));
+      flex-shrink: 0;
+    }
+    .section-desc {
+      color: var(--text-2); font-size: 14px; margin-bottom: 24px;
+      max-width: 680px; line-height: 1.6;
+    }
+
+    /* ── VERSUS BANNER ───────────────────────────────────── */
+    .versus-banner {
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      gap: 0; margin-bottom: 32px;
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .versus-side {
+      padding: 20px 24px;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 6px;
+    }
+    .versus-side.react-side { background: var(--react-bg); }
+    .versus-side.next-side  { background: var(--next-bg); }
+    .versus-label { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+    .versus-label.react { color: var(--react); }
+    .versus-label.next  { color: var(--next); }
+    .versus-sub { font-size: 12px; color: var(--text-2); font-family: 'JetBrains Mono', monospace; }
+    .versus-divider {
+      background: var(--bg-card);
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 20px;
+      font-size: 20px; font-weight: 800; color: var(--text-muted);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    /* ── COMPARISON TABLE ────────────────────────────────── */
+    .cmp-table {
+      width: 100%; border-collapse: collapse;
+      margin-bottom: 32px;
+      border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden;
+    }
+    .cmp-table th {
+      padding: 12px 16px; text-align: left;
+      font-size: 12px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      border-bottom: 1px solid var(--border);
+    }
+    .cmp-table th.th-topic { background: var(--bg-card); color: var(--text-muted); width: 20%; }
+    .cmp-table th.th-react { background: var(--react-bg); color: var(--react); width: 38%; }
+    .cmp-table th.th-next  { background: var(--next-bg);  color: var(--next);  width: 38%; }
+    .cmp-table td {
+      padding: 13px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+    .cmp-table tr:last-child td { border-bottom: none; }
+    .cmp-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .cmp-table td.td-topic {
+      font-weight: 600; color: var(--text);
+      background: var(--bg-card);
+      font-size: 12px;
+    }
+    .cmp-table td.td-react { color: var(--text-2); background: rgba(97,218,251,0.03); }
+    .cmp-table td.td-next  { color: var(--text-2); background: rgba(0,216,255,0.03); }
+    .cmp-table code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: var(--bg-code);
+      border-radius: 3px;
+      padding: 1px 5px;
+      color: var(--text);
+    }
+    .pill {
+      display: inline-block;
+      font-size: 11px; font-family: 'JetBrains Mono', monospace;
+      border-radius: 20px; padding: 2px 8px;
+      margin: 1px;
+    }
+    .pill-green  { background: #1a3a2a; color: var(--green); border: 1px solid #1f4a2a; }
+    .pill-orange { background: #3a2a1f; color: var(--orange); border: 1px solid #4a3a1f; }
+    .pill-red    { background: #3a1f1f; color: var(--red); border: 1px solid #4a1f1f; }
+    .pill-blue   { background: #1f3a5f; color: #58a6ff; border: 1px solid #2a4a7a; }
+    .pill-muted  { background: var(--bg-code); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* ── DIFF CARDS ──────────────────────────────────────── */
+    .diff-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px; margin-bottom: 32px;
+    }
+    .diff-card {
+      border-radius: 10px; padding: 18px 20px;
+      border: 1px solid var(--border);
+    }
+    .diff-card.react-card { border-top: 3px solid var(--react); background: var(--react-bg); }
+    .diff-card.next-card  { border-top: 3px solid var(--next);  background: var(--next-bg); }
+    .diff-card h3 {
+      font-size: 14px; font-weight: 700; margin-bottom: 12px;
+    }
+    .diff-card h3.react-label { color: var(--react); }
+    .diff-card h3.next-label  { color: var(--next); }
+    .diff-card ul { list-style: none; }
+    .diff-card ul li {
+      padding: 5px 0 5px 18px; position: relative;
+      font-size: 13px; color: var(--text-2);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .diff-card ul li:last-child { border-bottom: none; }
+    .diff-card ul li::before {
+      content: '▸';
+      position: absolute; left: 0;
+      font-size: 10px; top: 7px;
+    }
+    .diff-card.react-card ul li::before { color: var(--react); }
+    .diff-card.next-card  ul li::before { color: var(--next); }
+    .diff-card ul li strong { color: var(--text); font-weight: 600; }
+
+    /* ── RENDERING MODEL ─────────────────────────────────── */
+    .render-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 12px; margin-bottom: 32px;
+    }
+    .render-card {
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; text-align: center;
+      background: var(--bg-card);
+    }
+    .render-card .render-abbr {
+      font-size: 18px; font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 4px;
+    }
+    .render-card .render-name { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+    .render-card .render-desc { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+    .render-card .render-support {
+      margin-top: 10px; font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600; letter-spacing: 0.04em;
+    }
+    .r-csr  { border-top: 3px solid var(--react); }
+    .r-ssr  { border-top: 3px solid var(--next); }
+    .r-ssg  { border-top: 3px solid var(--green); }
+    .r-isr  { border-top: 3px solid var(--orange); }
+    .r-csr .render-abbr  { color: var(--react); }
+    .r-ssr .render-abbr  { color: var(--next); }
+    .r-ssg .render-abbr  { color: var(--green); }
+    .r-isr .render-abbr  { color: var(--orange); }
+
+    /* ── DECISION TREE ───────────────────────────────────── */
+    .decision-tree {
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 28px; margin-bottom: 32px;
+      background: var(--bg-card);
+    }
+    .dt-question {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 16px;
+      font-size: 14px; font-weight: 600;
+      color: var(--text); margin-bottom: 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .dt-question .q-icon {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: #2a2a3a; display: flex; align-items: center;
+      justify-content: center; font-size: 12px; flex-shrink: 0;
+      color: var(--purple);
+    }
+    .dt-answers {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px; margin-bottom: 20px;
+    }
+    .dt-answer {
+      border-radius: 8px; padding: 12px 14px;
+      font-size: 13px; border: 1px solid;
+    }
+    .dt-answer .cond { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+    .dt-answer .result { font-weight: 600; font-size: 14px; }
+    .dt-answer .reason { font-size: 12px; margin-top: 4px; opacity: 0.7; line-height: 1.4; }
+    .dt-answer.react-ans { background: var(--react-bg); border-color: var(--react); }
+    .dt-answer.next-ans  { background: var(--next-bg);  border-color: var(--next); }
+    .dt-answer.react-ans .cond   { color: var(--react); }
+    .dt-answer.next-ans  .cond   { color: var(--next); }
+    .dt-answer.react-ans .result { color: var(--react); }
+    .dt-answer.next-ans  .result { color: var(--next); }
+
+    /* ── USE CASES ───────────────────────────────────────── */
+    .usecase-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 20px; margin-bottom: 32px;
+    }
+    .usecase-group { border-radius: 12px; padding: 20px; border: 1px solid var(--border); }
+    .usecase-group.react-group { border-top: 3px solid var(--react); background: var(--react-bg); }
+    .usecase-group.next-group  { border-top: 3px solid var(--next);  background: var(--next-bg); }
+    .usecase-group h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+    .usecase-group.react-group h3 { color: var(--react); }
+    .usecase-group.next-group  h3 { color: var(--next); }
+    .usecase-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 13px;
+    }
+    .usecase-item:last-child { border-bottom: none; }
+    .usecase-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .usecase-text { color: var(--text-2); line-height: 1.4; }
+    .usecase-text strong { color: var(--text); font-weight: 600; }
+
+    /* ── CODE COMPARE ────────────────────────────────────── */
+    .code-compare {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px; margin-bottom: 32px;
+    }
+    .code-panel { border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .code-panel-header {
+      padding: 8px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+    .code-panel.react-panel .code-panel-header { background: var(--react-bg); }
+    .code-panel.next-panel  .code-panel-header { background: var(--next-bg); }
+    .code-panel.react-panel .code-panel-header span:first-child { color: var(--react); font-weight: 700; }
+    .code-panel.next-panel  .code-panel-header span:first-child { color: var(--next);  font-weight: 700; }
+    .code-panel pre {
+      background: var(--bg-code) !important;
+      margin: 0; padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; line-height: 1.6;
+      overflow-x: auto;
+      color: var(--text-2);
+    }
+    .code-panel pre .cm { color: var(--text-muted); }
+    .code-panel pre .kw { color: #ff79c6; }
+    .code-panel pre .fn { color: #50fa7b; }
+    .code-panel pre .st { color: #f1fa8c; }
+    .code-panel pre .ty { color: #8be9fd; }
+    .code-panel pre .at { color: var(--react); }
+    .code-panel pre .nt { color: var(--next); }
+
+    /* ── MIGRATION ───────────────────────────────────────── */
+    .migration-steps {
+      display: flex; flex-direction: column; gap: 12px;
+      margin-bottom: 32px;
+    }
+    .migration-step {
+      display: flex; align-items: flex-start; gap: 16px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px;
+    }
+    .step-num {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--react-bg), var(--next-bg));
+      border: 2px solid var(--next);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--next);
+      flex-shrink: 0;
+    }
+    .step-content h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .step-content p  { font-size: 13px; color: var(--text-2); line-height: 1.5; }
+
+    /* ── SUMMARY BOX ─────────────────────────────────────── */
+    .summary-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px;
+      margin-bottom: 32px;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .summary-col h3 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+    .summary-col.react-col h3 { color: var(--react); }
+    .summary-col.next-col  h3 { color: var(--next); }
+    .summary-col ul { list-style: none; }
+    .summary-col ul li {
+      padding: 4px 0 4px 16px; position: relative;
+      font-size: 13px; color: var(--text-2);
+    }
+    .summary-col ul li::before { content: '•'; position: absolute; left: 0; }
+    .summary-col.react-col ul li::before { color: var(--react); }
+    .summary-col.next-col  ul li::before { color: var(--next); }
+
+    /* ── FOOTER ──────────────────────────────────────────── */
+    .footer {
+      text-align: center; padding: 40px 24px;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-muted); font-size: 12px; margin-top: 20px;
+    }
+
+    @media print {
+      .side-nav { display: none; }
+      .header { position: static; }
+      .diff-grid, .render-grid, .code-compare, .usecase-grid, .dt-answers { grid-template-columns: 1fr 1fr; }
+      body { background: #fff; color: #111; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px 20px; flex-wrap: wrap; gap: 10px; }
+      .diff-grid, .render-grid, .usecase-grid, .code-compare, .dt-answers, .summary-box { grid-template-columns: 1fr; }
+      .render-grid { grid-template-columns: 1fr 1fr; }
+      .side-nav { display: none; }
+      .versus-banner { grid-template-columns: 1fr auto 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div>
+    <div class="header-eyebrow">Karşılaştırma & Karar Rehberi</div>
+    <h1>React vs Next.js</h1>
+  </div>
+  <div class="header-badges">
+    <span class="badge badge-react">React 19</span>
+    <span class="badge badge-next">Next.js 15</span>
+  </div>
+</header>
+
+<nav class="side-nav">
+  <a href="#intro">    <span class="nav-dot"></span><span class="nav-label">Temel Fark</span></a>
+  <a href="#rendering"><span class="nav-dot"></span><span class="nav-label">Rendering</span></a>
+  <a href="#compare">  <span class="nav-dot"></span><span class="nav-label">Karşılaştırma</span></a>
+  <a href="#code">     <span class="nav-dot"></span><span class="nav-label">Kod Farkı</span></a>
+  <a href="#decision"> <span class="nav-dot"></span><span class="nav-label">Ne Zaman?</span></a>
+  <a href="#usecases"> <span class="nav-dot"></span><span class="nav-label">Senaryolar</span></a>
+  <a href="#migration"><span class="nav-dot"></span><span class="nav-label">Migrasyon</span></a>
+  <a href="#summary">  <span class="nav-dot"></span><span class="nav-label">Özet</span></a>
+</nav>
+
+<main class="main">
+
+  <!-- ═══ TEMEL FARK ═══════════════════════════════════════ -->
+  <div id="intro">
+    <div class="section-heading">
+      <h2>Temel Fark Nedir?</h2>
+      <span class="tag">Library vs Framework</span>
+    </div>
+    <p class="section-desc">
+      React bir <strong>UI library</strong>: component'ler, state, event'ler. Routing, veri çekme, build sistemi, API — bunların hepsi senin seçimine bırakılmış.
+      Next.js ise React'ın üstüne kurulu bir <strong>full-stack framework</strong>: o seçimlerin büyük bölümünü önceden yapıyor ve sana uyumlu, optimize bir ekosistem sunuyor.
+    </p>
+
+    <div class="versus-banner">
+      <div class="versus-side react-side">
+        <div class="versus-label react">React</div>
+        <div class="versus-sub">UI Library · Meta</div>
+      </div>
+      <div class="versus-divider">vs</div>
+      <div class="versus-side next-side">
+        <div class="versus-label next">Next.js</div>
+        <div class="versus-sub">Full-stack Framework · Vercel</div>
+      </div>
+    </div>
+
+    <div class="diff-grid">
+      <div class="diff-card react-card">
+        <h3 class="react-label">React — Sen Seçiyorsun</h3>
+        <ul>
+          <li><strong>Routing:</strong> React Router, TanStack Router, Wouter…</li>
+          <li><strong>Data fetching:</strong> TanStack Query, SWR, Axios, fetch…</li>
+          <li><strong>Build:</strong> Vite, Webpack, Parcel, esbuild…</li>
+          <li><strong>API:</strong> Ayrı backend projesi (Express, Fastify…)</li>
+          <li><strong>SSR:</strong> Yok (ek yapılandırma gerekir)</li>
+          <li><strong>SEO:</strong> Zayıf — client-side rendering default</li>
+          <li><strong>Deployment:</strong> Herhangi bir statik host</li>
+        </ul>
+      </div>
+      <div class="diff-card next-card">
+        <h3 class="next-label">Next.js — Hazır Geliyor</h3>
+        <ul>
+          <li><strong>Routing:</strong> Dosya sistemi tabanlı, App Router</li>
+          <li><strong>Data fetching:</strong> Server Components + fetch cache</li>
+          <li><strong>Build:</strong> Turbopack (dev) + Webpack (prod)</li>
+          <li><strong>API:</strong> Route Handlers built-in, ayrı backend opsiyonel</li>
+          <li><strong>SSR / SSG / ISR:</strong> Native, component başına</li>
+          <li><strong>SEO:</strong> Mükemmel — Metadata API, OG, sitemap</li>
+          <li><strong>Deployment:</strong> Vercel (optimal), Node.js, Docker</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RENDERING MODELLERİ ══════════════════════════════ -->
+  <div id="rendering">
+    <div class="section-heading">
+      <h2>Rendering Modelleri</h2>
+      <span class="tag">CSR · SSR · SSG · ISR</span>
+    </div>
+    <p class="section-desc">
+      React yalnızca CSR destekler. Next.js, her sayfa ve her component için rendering stratejisini ayrı ayrı seçmenizi sağlar — hatta aynı sayfanın farklı bölümleri farklı stratejilerle çalışabilir.
+    </p>
+    <div class="render-grid">
+      <div class="render-card r-csr">
+        <div class="render-abbr">CSR</div>
+        <div class="render-name">Client-Side Rendering</div>
+        <div class="render-desc">Tarayıcıda render edilir. Boş HTML → JS → veri → UI. İlk yükleme yavaş, interaktivite hızlı.</div>
+        <div class="render-support" style="color:var(--react)">React ✓ &nbsp; Next.js ✓</div>
+      </div>
+      <div class="render-card r-ssr">
+        <div class="render-abbr">SSR</div>
+        <div class="render-name">Server-Side Rendering</div>
+        <div class="render-desc">Her request'te server'da render. Dolu HTML gelir. SEO mükemmel, her zaman güncel veri.</div>
+        <div class="render-support" style="color:var(--text-muted)">React ✗ &nbsp; <span style="color:var(--next)">Next.js ✓</span></div>
+      </div>
+      <div class="render-card r-ssg">
+        <div class="render-abbr">SSG</div>
+        <div class="render-name">Static Site Generation</div>
+        <div class="render-desc">Build time'da render. CDN'den servis edilir. En hızlı TTFB. Blog, docs, pazarlama sayfaları için ideal.</div>
+        <div class="render-support" style="color:var(--text-muted)">React ✗ &nbsp; <span style="color:var(--green)">Next.js ✓</span></div>
+      </div>
+      <div class="render-card r-isr">
+        <div class="render-abbr">ISR</div>
+        <div class="render-name">Incremental Static Regen.</div>
+        <div class="render-desc">SSG + arka planda yenileme. revalidate süresinde stale sayfa döner, arka planda güncellenir.</div>
+        <div class="render-support" style="color:var(--text-muted)">React ✗ &nbsp; <span style="color:var(--orange)">Next.js ✓</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ DETAYLI KARŞILAŞTIRMA TABLOSU ════════════════════ -->
+  <div id="compare">
+    <div class="section-heading">
+      <h2>Detaylı Karşılaştırma</h2>
+      <span class="tag">Özellik Başına</span>
+    </div>
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th class="th-topic">Konu</th>
+          <th class="th-react">React (Vite/CRA)</th>
+          <th class="th-next">Next.js 15 (App Router)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-topic">Routing</td>
+          <td class="td-react">Harici kütüphane gerekli<br><code>react-router-dom</code>, TanStack Router</td>
+          <td class="td-next">Dosya sistemi tabanlı, yerleşik<br><code>app/users/[id]/page.tsx</code> → <code>/users/123</code></td>
+        </tr>
+        <tr>
+          <td class="td-topic">Veri Çekme</td>
+          <td class="td-react"><code>useEffect + fetch</code> veya TanStack Query<br>Her zaman client-side, waterfall riski</td>
+          <td class="td-next">Server Component'te <code>async/await</code> direkt<br>+ TanStack Query client interactivity için</td>
+        </tr>
+        <tr>
+          <td class="td-topic">API Katmanı</td>
+          <td class="td-react">Ayrı backend projesi zorunlu<br>Express, Fastify, NestJS vb.</td>
+          <td class="td-next"><code>app/api/users/route.ts</code> — tek repo<br>Server Actions ile API route'u bile gereksiz</td>
+        </tr>
+        <tr>
+          <td class="td-topic">Form Handling</td>
+          <td class="td-react">RHF + API call (<code>fetch/axios</code>)  <br>Submit → REST endpoint → DB</td>
+          <td class="td-next">RHF + Server Action<br>Submit → server fonksiyon → DB (API yok)</td>
+        </tr>
+        <tr>
+          <td class="td-topic">Auth / Güvenlik</td>
+          <td class="td-react">JWT localStorage + Axios interceptor<br>Client-side token yönetimi</td>
+          <td class="td-next"><code>middleware.ts</code> edge runtime<br>Cookie-based token, her request'te doğrulama</td>
+        </tr>
+        <tr>
+          <td class="td-topic">SEO</td>
+          <td class="td-react"><span class="pill pill-red">Zayıf</span> — Boş HTML, JS yüklenmeden içerik yok<br>SSR için ek kütüphane (React Helmet vb.)</td>
+          <td class="td-next"><span class="pill pill-green">Mükemmel</span> — Dolu HTML, Metadata API<br><code>generateMetadata</code> ile sayfa bazında OG/Twitter</td>
+        </tr>
+        <tr>
+          <td class="td-topic">Bundle Size</td>
+          <td class="td-react">Tüm kod client bundle'a girer<br>Code splitting manuel yapılandırma</td>
+          <td class="td-next">Server Components bundle'a girmez<br>Otomatik route-based code splitting</td>
+        </tr>
+        <tr>
+          <td class="td-topic">State Yönetimi</td>
+          <td class="td-react">Zustand / Redux / Jotai — özgürce<br>Hydration sorunu yok (CSR only)</td>
+          <td class="td-next">Zustand + <code>skipHydration</code> zorunlu<br>Server state → Server Components veya TanStack</td>
+        </tr>
+        <tr>
+          <td class="td-topic">Deployment</td>
+          <td class="td-react"><span class="pill pill-green">Kolay</span> — Nginx, S3, Cloudflare Pages<br>Statik dosya, herhangi bir host</td>
+          <td class="td-next"><span class="pill pill-orange">Dikkat</span> — Node.js sunucu veya edge gerekebilir<br>Vercel optimal, Docker ile kendi sunucu</td>
+        </tr>
+        <tr>
+          <td class="td-topic">Öğrenme Eğrisi</td>
+          <td class="td-react"><span class="pill pill-green">Düşük</span> — Sadece React konseptleri<br>Ekosistemi kendin seçiyorsun</td>
+          <td class="td-next"><span class="pill pill-orange">Orta-Yüksek</span> — Server/Client boundary<br>App Router, Streaming, Server Actions</td>
+        </tr>
+        <tr>
+          <td class="td-topic">Micro Frontend</td>
+          <td class="td-react">Webpack Module Federation<br>Runtime'da bağımsız deploy</td>
+          <td class="td-next">Next.js Multi-Zone<br><code>rewrites</code> ile birden fazla Next.js uygulaması</td>
+        </tr>
+        <tr>
+          <td class="td-topic">Test</td>
+          <td class="td-react">Vitest / Jest + React Testing Library<br>JSDOM ile tam test</td>
+          <td class="td-next">Aynı + Server Component test desteği<br><code>next/jest</code> preset ile entegrasyon</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══ KOD FARKI ════════════════════════════════════════ -->
+  <div id="code">
+    <div class="section-heading">
+      <h2>Yan Yana Kod Farkı</h2>
+      <span class="tag">Aynı İşi İki Farklı Şekilde</span>
+    </div>
+    <p class="section-desc">Aynı senaryonun React ve Next.js'teki yazılış biçimi. Farkı görmek, her ikisinin felsefesini anlamanın en hızlı yolu.</p>
+
+    <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:10px;">Kullanıcı listesi çekme</p>
+    <div class="code-compare" style="margin-bottom:24px;">
+      <div class="code-panel react-panel">
+        <div class="code-panel-header">
+          <span>React — UserList.tsx</span><span style="color:var(--text-muted)">CSR</span>
+        </div>
+        <pre>'use client'; <span class="cm">// her zaman client</span>
+
+<span class="kw">import</span> { useQuery } <span class="kw">from</span> <span class="st">'@tanstack/react-query'</span>;
+
+<span class="kw">function</span> <span class="fn">UserList</span>() {
+  <span class="cm">// isLoading: true → spinner → veri</span>
+  <span class="kw">const</span> { data: users, isLoading } = useQuery({
+    queryKey: [<span class="st">'users'</span>],
+    queryFn:  () => fetch(<span class="st">'/api/users'</span>)
+                      .then(r => r.json()),
+  });
+
+  <span class="kw">if</span> (isLoading) <span class="kw">return</span> &lt;<span class="at">Spinner</span> /&gt;;
+
+  <span class="kw">return</span> (
+    &lt;<span class="at">ul</span>&gt;
+      {users.map(u => (
+        &lt;<span class="at">li</span> key={u.id}&gt;{u.name}&lt;/<span class="at">li</span>&gt;
+      ))}
+    &lt;/<span class="at">ul</span>&gt;
+  );
+}</pre>
+      </div>
+      <div class="code-panel next-panel">
+        <div class="code-panel-header">
+          <span>Next.js — page.tsx</span><span style="color:var(--text-muted)">Server Component</span>
+        </div>
+        <pre><span class="cm">// 'use client' YOK — Server Component</span>
+
+<span class="cm">// async function — DB'ye doğrudan erişim</span>
+<span class="kw">export default async function</span> <span class="fn">UserPage</span>() {
+  <span class="cm">// await: isLoading yok, veri hazır gelir</span>
+  <span class="kw">const</span> users = <span class="kw">await</span> userRepository.findAll();
+
+  <span class="kw">return</span> (
+    &lt;<span class="nt">ul</span>&gt;
+      {users.map(u => (
+        &lt;<span class="nt">li</span> key={u.id}&gt;{u.name}&lt;/<span class="nt">li</span>&gt;
+      ))}
+    &lt;/<span class="nt">ul</span>&gt;
+  );
+}
+
+<span class="cm">// loading.tsx — otomatik Suspense</span>
+<span class="kw">export default function</span> <span class="fn">Loading</span>() {
+  <span class="kw">return</span> &lt;<span class="nt">Skeleton</span> /&gt;;
+}</pre>
+      </div>
+    </div>
+
+    <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:10px;">Form gönderme</p>
+    <div class="code-compare">
+      <div class="code-panel react-panel">
+        <div class="code-panel-header">
+          <span>React — LoginForm.tsx</span><span style="color:var(--text-muted)">CSR + REST</span>
+        </div>
+        <pre>'use client';
+
+<span class="kw">function</span> <span class="fn">LoginForm</span>() {
+  <span class="kw">const</span> { register, handleSubmit } = useForm();
+
+  <span class="kw">const</span> <span class="fn">onSubmit</span> = <span class="kw">async</span> (data) => {
+    <span class="cm">// API çağrısı gerekli</span>
+    <span class="kw">await</span> fetch(<span class="st">'/api/auth/login'</span>, {
+      method: <span class="st">'POST'</span>,
+      body: JSON.stringify(data),
+    });
+    router.push(<span class="st">'/dashboard'</span>);
+  };
+
+  <span class="kw">return</span> (
+    &lt;<span class="at">form</span> onSubmit={handleSubmit(onSubmit)}&gt;
+      &lt;<span class="at">input</span> {...register(<span class="st">'email'</span>)} /&gt;
+      &lt;<span class="at">button</span> type=<span class="st">"submit"</span>&gt;Giriş&lt;/<span class="at">button</span>&gt;
+    &lt;/<span class="at">form</span>&gt;
+  );
+}</pre>
+      </div>
+      <div class="code-panel next-panel">
+        <div class="code-panel-header">
+          <span>Next.js — LoginForm.tsx</span><span style="color:var(--text-muted)">CSR + Server Action</span>
+        </div>
+        <pre><span class="cm">// actions/login.ts — API route YOK</span>
+<span class="st">'use server'</span>;
+<span class="kw">export async function</span> <span class="fn">loginAction</span>(fd: FormData) {
+  <span class="kw">await</span> authService.login({
+    email: fd.get(<span class="st">'email'</span>),
+    password: fd.get(<span class="st">'password'</span>),
+  });
+  redirect(<span class="st">'/dashboard'</span>);
+}
+
+<span class="cm">// LoginForm.tsx</span>
+<span class="st">'use client'</span>;
+<span class="kw">function</span> <span class="fn">LoginForm</span>() {
+  <span class="kw">const</span> [, action, pending] = useActionState(loginAction, {});
+
+  <span class="kw">return</span> (
+    &lt;<span class="nt">form</span> action={action}&gt;
+      &lt;<span class="nt">input</span> name=<span class="st">"email"</span> /&gt;
+      &lt;<span class="nt">button</span> disabled={pending}&gt;Giriş&lt;/<span class="nt">button</span>&gt;
+    &lt;/<span class="nt">form</span>&gt;
+  );
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ KARAR REHBERİ ════════════════════════════════════ -->
+  <div id="decision">
+    <div class="section-heading">
+      <h2>Hangisini Ne Zaman Kullanmalıyım?</h2>
+      <span class="tag">Karar Rehberi</span>
+    </div>
+    <p class="section-desc">Her soru "evet" ile yanıtlanırsa aşağıdaki öneri geçerlidir. Gerçek hayatta kararlar bu sorular üst üste binince şekillenir.</p>
+
+    <div class="decision-tree">
+      <div class="dt-question">
+        <div class="q-icon">?</div>
+        Uygulamanızın arama motorlarında (Google, Bing) iyi sıralanması şart mı?
+      </div>
+      <div class="dt-answers">
+        <div class="dt-answer react-ans">
+          <div class="cond">Hayır / Önemli Değil</div>
+          <div class="result">→ React yeterli</div>
+          <div class="reason">Admin panel, internal tool, login sonrası SPA — SEO gereksiz</div>
+        </div>
+        <div class="dt-answer next-ans">
+          <div class="cond">Evet / Kritik</div>
+          <div class="result">→ Next.js tercih et</div>
+          <div class="reason">E-ticaret, blog, landing page — SSR/SSG ile SEO mükemmel</div>
+        </div>
+      </div>
+
+      <div class="dt-question">
+        <div class="q-icon">?</div>
+        İlk sayfa yükleme hızı (TTFB, LCP) kullanıcı deneyimi için kritik mi?
+      </div>
+      <div class="dt-answers">
+        <div class="dt-answer react-ans">
+          <div class="cond">Hayır / Tolere Edilebilir</div>
+          <div class="result">→ React yeterli</div>
+          <div class="reason">Dahili araçlarda ilk yük yavaşlığı genellikle kabul edilir</div>
+        </div>
+        <div class="dt-answer next-ans">
+          <div class="cond">Evet / Her Milisaniye Önemli</div>
+          <div class="result">→ Next.js tercih et</div>
+          <div class="reason">SSG + CDN ile en hızlı TTFB, streaming ile algılanan hız yüksek</div>
+        </div>
+      </div>
+
+      <div class="dt-question">
+        <div class="q-icon">?</div>
+        Frontend ve backend aynı ekip tarafından mı geliştiriliyor?
+      </div>
+      <div class="dt-answers">
+        <div class="dt-answer react-ans">
+          <div class="cond">Hayır / Ayrı Ekipler</div>
+          <div class="result">→ React + ayrı backend</div>
+          <div class="reason">Backend ekibi kendi stack'inde özgür; React sadece UI'ı yönetir</div>
+        </div>
+        <div class="dt-answer next-ans">
+          <div class="cond">Evet / Full-stack Ekip</div>
+          <div class="result">→ Next.js tek repo</div>
+          <div class="reason">Route Handlers + Server Actions ile tek repo, daha az koordinasyon</div>
+        </div>
+      </div>
+
+      <div class="dt-question">
+        <div class="q-icon">?</div>
+        Vercel dışında özel bir altyapıya (on-premise, kısıtlı cloud) deploy etmek zorunda mısınız?
+      </div>
+      <div class="dt-answers">
+        <div class="dt-answer next-ans">
+          <div class="cond">Hayır / Vercel veya standart cloud</div>
+          <div class="result">→ Next.js rahat çalışır</div>
+          <div class="reason">Docker veya Node.js sunucusuyla da deploy edilebilir, ancak ek yapılandırma gerekir</div>
+        </div>
+        <div class="dt-answer react-ans">
+          <div class="cond">Evet / Kısıtlı Altyapı</div>
+          <div class="result">→ React daha esnek</div>
+          <div class="reason">Statik export — Nginx, S3, CDN; Node.js gerekmez, her ortamda çalışır</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ KULLANIM SENARYOLARI ══════════════════════════════ -->
+  <div id="usecases">
+    <div class="section-heading">
+      <h2>Kullanım Senaryoları</h2>
+      <span class="tag">Proje Türüne Göre</span>
+    </div>
+    <div class="usecase-grid">
+      <div class="usecase-group react-group">
+        <h3>React Öne Çıktığı Durumlar</h3>
+        <div class="usecase-item"><div class="usecase-icon">🖥️</div><div class="usecase-text"><strong>Admin paneller &amp; dahili araçlar</strong> — Login sonrası, SEO yok, karmaşık UI etkileşimleri</div></div>
+        <div class="usecase-item"><div class="usecase-icon">🖥️</div><div class="usecase-text"><strong>Electron desktop uygulamaları</strong> — Node.js entegrasyonu, tam dosya sistemi erişimi</div></div>
+        <div class="usecase-item"><div class="usecase-icon">📱</div><div class="usecase-text"><strong>React Native ile kod paylaşımı</strong> — Shared logic, ortak tip sistemi, monorepo yaklaşımı</div></div>
+        <div class="usecase-item"><div class="usecase-icon">🧩</div><div class="usecase-text"><strong>Micro frontend (Module Federation)</strong> — Her takım kendi teknoloji kararlarını alıyor</div></div>
+        <div class="usecase-item"><div class="usecase-icon">🔒</div><div class="usecase-text"><strong>Kısıtlı deploy ortamı</strong> — CDN, air-gapped network, on-premise, statik export zorunlu</div></div>
+        <div class="usecase-item"><div class="usecase-icon">🎮</div><div class="usecase-text"><strong>Gerçek zamanlı uygulamalar</strong> — WebSocket yoğun, state sürekli değişiyor, SSR avantaj sağlamıyor</div></div>
+      </div>
+      <div class="usecase-group next-group">
+        <h3>Next.js Öne Çıktığı Durumlar</h3>
+        <div class="usecase-item"><div class="usecase-icon">🛒</div><div class="usecase-text"><strong>E-ticaret siteleri</strong> — Ürün sayfaları SSG, sepet CSR, ödeme SSR; hibrit rendering şart</div></div>
+        <div class="usecase-item"><div class="usecase-icon">📰</div><div class="usecase-text"><strong>Blog, haber, içerik siteleri</strong> — SSG + ISR ile CDN hızında, editorial değişiklikler hemen yayına</div></div>
+        <div class="usecase-item"><div class="usecase-icon">🌐</div><div class="usecase-text"><strong>Kurumsal web siteleri</strong> — SEO kritik, Lighthouse skoru yüksek tutulmalı, CMS entegrasyonu</div></div>
+        <div class="usecase-item"><div class="usecase-icon">⚡</div><div class="usecase-text"><strong>SaaS ürün dashboard'ları</strong> — Landing SSG, app SSR/CSR; tek repo, full-stack ekip</div></div>
+        <div class="usecase-item"><div class="usecase-icon">🔐</div><div class="usecase-text"><strong>Kimlik doğrulama gerektiren uygulamalar</strong> — Middleware edge auth, cookie-based token, her route korumalı</div></div>
+        <div class="usecase-item"><div class="usecase-icon">🌍</div><div class="usecase-text"><strong>i18n &amp; çok dilli uygulamalar</strong> — Built-in i18n routing, dil bazında statik sayfalar, SEO dostu URL'ler</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MİGRASYON ════════════════════════════════════════ -->
+  <div id="migration">
+    <div class="section-heading">
+      <h2>React → Next.js Migrasyon Yolu</h2>
+      <span class="tag">Adım Adım Geçiş</span>
+    </div>
+    <p class="section-desc">Mevcut bir React uygulamasını Next.js'e taşımak büyük bir big-bang değişiklik gerektirmez. Aşamalı migrasyon mümkündür.</p>
+    <div class="migration-steps">
+      <div class="migration-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Next.js projesini kur, mevcut React uygulamasını <code>/app</code> dışında tut</h4>
+          <p><code>npx create-next-app@latest</code> ile yeni proje. Mevcut React bileşenlerini <code>/components</code>'e taşı — bunlar değişmeden çalışır. <code>'use client'</code> direktifini üst bileşenlere ekle.</p>
+        </div>
+      </div>
+      <div class="migration-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>React Router route'larını dosya sistemine çevir</h4>
+          <p><code>&lt;Route path="/users/:id"&gt;</code> → <code>app/users/[id]/page.tsx</code>. Her route bir dosya. <code>useNavigate</code> → <code>useRouter</code> (next/navigation), <code>useParams</code> aynı kalır.</p>
+        </div>
+      </div>
+      <div class="migration-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4><code>useEffect + fetch</code> pattern'larını Server Component'e migrate et</h4>
+          <p>Sadece veri çeken ve interaktif olmayan bileşenleri async Server Component yapın. TanStack Query'li bileşenler şimdilik <code>'use client'</code> olarak kalabilir — HydrationBoundary ekleyerek server prefetch kazanın.</p>
+        </div>
+      </div>
+      <div class="migration-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Axios interceptor'ları → Middleware + Route Handler</h4>
+          <p>Token ekleme ve yenileme mantığını <code>middleware.ts</code>'e taşıyın. API endpoint'lerinizi <code>app/api/</code> altında Route Handler'a dönüştürün. Server Action'lar için form submit'leri refactor edin.</p>
+        </div>
+      </div>
+      <div class="migration-step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>Zustand store'larına <code>skipHydration</code> ekle, StoreProvider kur</h4>
+          <p>Hydration mismatch hatalarını önlemek için tüm persist store'larına <code>skipHydration: true</code>. Root layout'a <code>StoreProvider</code> ekleyip <code>useEffect</code> içinde <code>rehydrate()</code> çağırın.</p>
+        </div>
+      </div>
+      <div class="migration-step">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <h4>Ant Design için <code>AntdRegistry</code> kur, ağır bileşenleri <code>dynamic</code> yap</h4>
+          <p>Root layout'a <code>AntdRegistry</code> ekleyin. <code>ProTable</code>, <code>ProForm</code> gibi ağır bileşenlere <code>dynamic(() =&gt; import(...), { ssr: false })</code> uygulayın.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ÖZET ══════════════════════════════════════════════ -->
+  <div id="summary">
+    <div class="section-heading">
+      <h2>Tek Cümlede Özet</h2>
+      <span class="tag">TL;DR</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px;">
+      <div style="background:var(--react-bg);border:1px solid var(--react);border-radius:12px;padding:20px;">
+        <div style="font-size:13px;font-weight:700;color:var(--react);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em;">React ile başla eğer...</div>
+        <p style="font-size:14px;color:var(--text-2);line-height:1.6;">
+          Uygulamanın büyük bölümü login duvarının arkasında, SEO önemli değil, deploy ortamın statik host veya tamamen farklı bir backend stack'i var.
+        </p>
+      </div>
+      <div style="background:var(--next-bg);border:1px solid var(--next);border-radius:12px;padding:20px;">
+        <div style="font-size:13px;font-weight:700;color:var(--next);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em;">Next.js ile başla eğer...</div>
+        <p style="font-size:14px;color:var(--text-2);line-height:1.6;">
+          Halka açık sayfalar var, SEO önemli, full-stack ekip tek repoda çalışıyor ve ilk yükleme hızı kullanıcı deneyimini doğrudan etkiliyor.
+        </p>
+      </div>
+    </div>
+
+    <div class="summary-box">
+      <div class="summary-col react-col">
+        <h3>React'ın Güçlü Yönleri</h3>
+        <ul>
+          <li>Maksimum esneklik, sıfır opinionation</li>
+          <li>Statik export — herhangi bir host</li>
+          <li>Electron, React Native ile uyum</li>
+          <li>Module Federation ile micro frontend</li>
+          <li>Daha düşük öğrenme eğrisi</li>
+          <li>Bağımsız backend ile temiz ayrım</li>
+        </ul>
+      </div>
+      <div class="summary-col next-col">
+        <h3>Next.js'in Güçlü Yönleri</h3>
+        <ul>
+          <li>SSR/SSG/ISR — SEO ve ilk yük hızı</li>
+          <li>Server Components — daha az JS bundle</li>
+          <li>Server Actions — API route olmadan form</li>
+          <li>Built-in routing, middleware, Metadata API</li>
+          <li>Full-stack tek repo — daha az koordinasyon</li>
+          <li>Streaming &amp; Partial Prerendering</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:18px 20px;font-size:14px;color:var(--text-2);line-height:1.7;">
+      <strong style="color:var(--text);">Son not:</strong> İkisi birbirinin rakibi değil. Next.js, React'ı kullanır — React bilginiz Next.js'te geçerli.
+      Seçim, projenin <strong style="color:var(--text);">ihtiyaçları</strong>na göre yapılmalı: ekip büyüklüğü, deploy kısıtları, SEO gereksinimleri ve sürdürülebilirlik.
+      Küçük ama SEO kritik bir proje için Next.js'in ekstra öğrenme maliyeti kesinlikle değer. Admin panel veya Electron uygulaması için ise saf React çoğunlukla yeterlidir.
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <p>React vs Next.js · Karşılaştırma &amp; Karar Rehberi · Perşembe Eğitimi Ek Materyali</p>
+  <p style="margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#3d444d;">
+    React 19 · Next.js 15 · App Router · Server Components · Server Actions
+  </p>
+</footer>
+
+<script>
+  const sections = document.querySelectorAll('[id]');
+  const navLinks  = document.querySelectorAll('.side-nav a');
+  const observer  = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => {
+          link.querySelector('.nav-dot').style.background =
+            link.getAttribute('href') === `#${entry.target.id}`
+              ? 'var(--react)' : 'var(--border)';
+        });
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

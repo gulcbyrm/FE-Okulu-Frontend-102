@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frontend Development 102 — Cheatsheet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#0a0e17;--card:#111827;--code:#1e293b;--border:#1e3a5f;--bs:#162032;--t1:#e2e8f0;--t2:#94a3b8;--t3:#64748b;--amber:#f59e0b;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#a78bfa;--rose:#f43f5e;--orange:#fb923c}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t1);font-size:14px;line-height:1.6;min-height:100vh}
+
+    .header{background:var(--card);border-bottom:1px solid var(--bs);padding:32px 24px 28px;text-align:center;position:relative;overflow:hidden}
+    .header::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:500px;height:500px;background:radial-gradient(circle,rgba(245,158,11,.07),transparent 70%);pointer-events:none}
+    .ey{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(135deg,#f59e0b,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+    .header h1{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
+    .header p{color:var(--t2);font-size:13px}
+    .badges{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+    .badge{background:var(--code);border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-size:11px;font-weight:500;color:var(--t2);font-family:'JetBrains Mono',monospace}
+    .badge.hl{background:rgba(245,158,11,.1);border-color:var(--amber);color:var(--amber)}
+
+    .main{max-width:1120px;margin:0 auto;padding:32px 20px 60px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:20px}
+
+    .card{background:var(--card);border:1px solid var(--bs);border-radius:14px;overflow:hidden;transition:border-color .3s,transform .2s}
+    .card:hover{border-color:var(--border);transform:translateY(-2px)}
+    .card-h{padding:14px 18px 12px;border-bottom:1px solid var(--bs);display:flex;align-items:center;gap:10px}
+    .card-n{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;font-family:'JetBrains Mono',monospace;flex-shrink:0}
+    .card-h h2{font-size:15px;font-weight:700}
+    .card-h .tag{margin-left:auto;font-size:10px;font-weight:600;color:var(--t3);font-family:'JetBrains Mono',monospace}
+    .card-b{padding:14px 18px 18px}
+
+    .c-blue .card-n{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+    .c-cyan .card-n{background:linear-gradient(135deg,#06b6d4,#0891b2)}
+    .c-green .card-n{background:linear-gradient(135deg,#10b981,#059669)}
+    .c-purple .card-n{background:linear-gradient(135deg,#a78bfa,#7c3aed)}
+    .c-rose .card-n{background:linear-gradient(135deg,#f43f5e,#e11d48)}
+    .c-orange .card-n{background:linear-gradient(135deg,#fb923c,#ea580c)}
+
+    .items{list-style:none;margin-bottom:8px}
+    .items li{position:relative;padding-left:16px;margin-bottom:5px;color:var(--t2);font-size:13px;line-height:1.55}
+    .items li::before{content:'>';position:absolute;left:0;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px}
+    .c-blue .items li::before{color:var(--blue)}.c-cyan .items li::before{color:var(--cyan)}
+    .c-green .items li::before{color:var(--green)}.c-purple .items li::before{color:var(--purple)}
+    .c-rose .items li::before{color:var(--rose)}.c-orange .items li::before{color:var(--orange)}
+    .items li strong{color:var(--t1);font-weight:600}
+    .items li code{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--code);border-radius:3px;padding:1px 5px;color:var(--cyan)}
+
+    .cm{background:var(--code);border:1px solid var(--bs);border-radius:8px;padding:12px 14px;margin-top:10px;overflow-x:auto}
+    .cm pre{font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.55;color:var(--t2);white-space:pre;margin:0}
+    .cm .kw{color:#c084fc}.cm .fn{color:#60a5fa}.cm .str{color:#34d399}.cm .co{color:#64748b;font-style:italic}
+    .cm .op{color:#94a3b8}.cm .num{color:#fbbf24}.cm .tg{color:#f43f5e}.cm .at{color:#38bdf8}
+
+    .key{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.18);border-radius:10px;padding:12px 16px;margin-top:10px}
+    .key p{font-size:13px;color:var(--t2);line-height:1.55}
+    .key p strong{color:var(--amber)}
+
+    .states{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+    .state{font-size:11px;font-weight:600;border-radius:6px;padding:3px 10px;font-family:'JetBrains Mono',monospace}
+    .s-l{background:rgba(59,130,246,.12);color:var(--blue)}
+    .s-s{background:rgba(16,185,129,.12);color:var(--green)}
+    .s-e{background:rgba(244,63,94,.12);color:var(--rose)}
+    .s-em{background:rgba(251,146,60,.12);color:var(--orange)}
+    .s-i{background:rgba(148,163,184,.1);color:var(--t2)}
+
+    .full{background:var(--card);border:1px solid var(--bs);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+    .full h3{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+    .full h3::before{content:'';display:block;width:3px;height:16px;border-radius:2px;background:var(--amber)}
+
+    .tree{background:var(--code);border:1px solid var(--bs);border-radius:8px;padding:14px 16px;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5;color:var(--t2);overflow-x:auto;white-space:pre}
+    .tree .dir{color:var(--amber);font-weight:600}.tree .file{color:var(--cyan)}.tree .dim{color:var(--t3)}
+
+    .lt{width:100%;border-collapse:collapse;margin-top:10px;border:1px solid var(--bs);border-radius:10px;overflow:hidden}
+    .lt th{background:rgba(245,158,11,.06);padding:8px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);border-bottom:1px solid var(--bs)}
+    .lt td{padding:8px 14px;font-size:12px;color:var(--t2);border-bottom:1px solid var(--bs)}
+    .lt tr:last-child td{border-bottom:none}
+    .lt td:first-child{color:var(--t1);font-weight:500}
+    .lt td:last-child{font-weight:600}
+    .arrow{color:var(--amber);font-weight:700}
+
+    .res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+    .res-item{background:var(--code);border:1px solid var(--bs);border-radius:8px;padding:10px 14px;transition:border-color .2s;text-decoration:none;display:block;color:inherit}
+    .res-item:hover{border-color:var(--amber)}
+    .res-item strong{font-size:13px;color:var(--t1);display:block;margin-bottom:2px}
+    .res-item span{font-size:12px;color:var(--t3)}
+    .res-item code{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);display:block;margin-top:3px}
+
+    .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+    .flow .step{font-size:11px;font-weight:600;border-radius:6px;padding:4px 12px}
+    .flow .arr{color:var(--t3);font-size:16px}
+
+    .footer{text-align:center;padding:28px 24px 40px;color:var(--t3);font-size:12px;border-top:1px solid var(--bs);max-width:1120px;margin:0 auto}
+
+    @media print{body{background:#fff;color:#111;font-size:11px}.header{background:#f8f8f8}.card,.full{break-inside:avoid;border-color:#ddd}.card:hover{transform:none}.cm{background:#f4f4f4}}
+    @media(max-width:700px){.grid{grid-template-columns:1fr}.res-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="ey">FE Okulu · Cheatsheet</div>
+  <h1>Frontend Development 102</h1>
+  <p>React ile Film Arama Paneli — tek sayfada tum kavramlar</p>
+  <div class="badges">
+    <span class="badge hl">Cheatsheet</span>
+    <span class="badge">26 Mart 2026</span>
+    <span class="badge">React + Ant Design</span>
+    <span class="badge">6 temel kavram</span>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- ═══ PROJE YAPISI ═══ -->
+  <div class="full">
+    <h3>Proje Yapisi — Feature-Based Mimari</h3>
+    <div class="tree"><span class="dir">film-arama-paneli/</span>
+├── <span class="file">index.html</span>          <span class="dim">React buraya mount olur</span>
+├── <span class="file">.env</span>                <span class="dim">VITE_OMDB_API_KEY=xxxx</span>
+└── <span class="dir">src/</span>
+    ├── <span class="file">main.jsx</span>        <span class="dim">Giris noktasi</span>
+    ├── <span class="file">App.jsx</span>         <span class="dim">ConfigProvider (tema)</span>
+    ├── <span class="dir">config/</span>
+    │   └── <span class="file">theme.js</span>    <span class="dim">Dark theme token'lari</span>
+    └── <span class="dir">features/movie-search/</span>
+        ├── <span class="file">MovieSearchPage.jsx</span>  <span class="dim">Orkestrator sayfa</span>
+        ├── <span class="dir">components/</span>   <span class="dim">7 UI component</span>
+        │   ├── <span class="file">SearchBar.jsx</span>
+        │   ├── <span class="file">MovieCard.jsx</span>
+        │   ├── <span class="file">MovieDetailModal.jsx</span>
+        │   ├── <span class="file">LoadingState.jsx</span>
+        │   ├── <span class="file">EmptyState.jsx</span>
+        │   ├── <span class="file">ErrorState.jsx</span>
+        │   ├── <span class="file">ResultsInfo.jsx</span>
+        │   └── <span class="file">index.js</span>          <span class="dim">Barrel export</span>
+        ├── <span class="dir">hooks/</span>        <span class="dim">Is mantigi</span>
+        │   ├── <span class="file">useMovieSearch.js</span>
+        │   └── <span class="file">useMovieDetail.js</span>
+        └── <span class="dir">constants/</span>    <span class="dim">Sabitler</span>
+            └── <span class="file">index.js</span></div>
+    <div class="key" style="margin-top:14px">
+      <p><strong>Feature-based:</strong> Teknik tip (components/, hooks/) degil ozellik bazli klasorleme. Bir ozelligi silmek/tasimak istersen klasoru silersen/tasirsin.</p>
+    </div>
+  </div>
+
+  <!-- ═══ 6 KART ═══ -->
+  <div class="grid">
+
+    <!-- 1: React Temelleri -->
+    <div class="card c-blue">
+      <div class="card-h"><div class="card-n">01</div><h2>React Temelleri</h2><span class="tag">JSX + Hooks</span></div>
+      <div class="card-b">
+        <ul class="items">
+          <li><strong>Declarative:</strong> "Ekran boyle gorunsun" de, React halletsin</li>
+          <li><strong>Component:</strong> Lego bloklari — kendi gorunumu, verisi, davranisi</li>
+          <li><strong>State → UI:</strong> Veri degisir → ekran otomatik guncellenir</li>
+          <li><strong>JSX:</strong> HTML benzeri soz dizimi, JavaScript'in icinde</li>
+          <li><strong>ConfigProvider:</strong> Tek noktadan tema yonetimi (design tokens)</li>
+        </ul>
+        <div class="cm"><pre><span class="co">// App.jsx — Kok component, tema sarar</span>
+<span class="kw">function</span> <span class="fn">App</span>() {
+  <span class="kw">return</span> (
+    <span class="tg">&lt;ConfigProvider</span> <span class="at">theme</span>={appTheme}<span class="tg">&gt;</span>
+      <span class="tg">&lt;MovieSearchPage /&gt;</span>
+    <span class="tg">&lt;/ConfigProvider&gt;</span>
+  );
+}</pre></div>
+        <div class="key">
+          <p><strong>Design Token:</strong> <code>colorPrimary</code>'i degistir → tum butonlar, inputlar, badge'ler degisir.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2: SearchBar + useState -->
+    <div class="card c-cyan">
+      <div class="card-h"><div class="card-n">02</div><h2>SearchBar + Validasyon</h2><span class="tag">useState</span></div>
+      <div class="card-b">
+        <ul class="items">
+          <li><code>useState</code> = uygulamanin <strong>hafizasi</strong></li>
+          <li><strong>Controlled input:</strong> <code>value={query}</code> + <code>onChange</code></li>
+          <li>Form = kullaniciyla yapilan <strong>sozlesme</strong></li>
+          <li><strong>Callback prop:</strong> <code>onSearch</code> disaridan gelir, SearchBar ne yapilacagini bilmez</li>
+          <li>Hata: gonderirken goster, yazarken temizle</li>
+        </ul>
+        <div class="cm"><pre><span class="kw">const</span> [query, setQuery] = <span class="fn">useState</span>(<span class="str">""</span>);
+<span class="kw">const</span> [error, setError] = <span class="fn">useState</span>(<span class="str">""</span>);
+
+<span class="kw">const</span> <span class="fn">handleSearch</span> = () <span class="op">=></span> {
+  <span class="kw">if</span> (query.<span class="fn">trim</span>().length <span class="op">&lt;</span> <span class="num">2</span>) {
+    <span class="fn">setError</span>(<span class="str">"En az 2 karakter"</span>);
+    <span class="kw">return</span>;
+  }
+  <span class="fn">onSearch</span>(query, type, year);
+};
+
+<span class="tg">&lt;Search</span>
+  <span class="at">value</span>={query}  <span class="co">{/* Controlled! */}</span>
+  <span class="at">onChange</span>={e <span class="op">=></span> <span class="fn">setQuery</span>(e.target.value)}
+  <span class="at">onSearch</span>={handleSearch}
+  <span class="at">status</span>={error ? <span class="str">"error"</span> : <span class="str">""}
+<span class="tg">/&gt;</span></span></pre></div>
+      </div>
+    </div>
+
+    <!-- 3: API + State Triad -->
+    <div class="card c-green">
+      <div class="card-h"><div class="card-n">03</div><h2>API + State Yonetimi</h2><span class="tag">Custom Hook</span></div>
+      <div class="card-b">
+        <ul class="items">
+          <li><strong>Custom Hook:</strong> Is mantigini component'ten ayir</li>
+          <li><code>fetch</code> + <code>async/await</code> — "bekle, sonuc gelecek"</li>
+          <li><strong>AbortController:</strong> Eski istekleri iptal et (race condition)</li>
+          <li>Arkasinda veri yoksa <strong>brosurdur</strong></li>
+        </ul>
+        <div class="states">
+          <span class="state s-i">idle</span>
+          <span class="state s-l">loading</span>
+          <span class="state s-s">success</span>
+          <span class="state s-e">error</span>
+          <span class="state s-em">empty</span>
+        </div>
+        <div class="cm"><pre><span class="kw">export function</span> <span class="fn">useMovieSearch</span>() {
+  <span class="kw">const</span> [results, setResults] = <span class="fn">useState</span>([]);
+  <span class="kw">const</span> [status, setStatus]   = <span class="fn">useState</span>(<span class="str">"idle"</span>);
+
+  <span class="kw">const</span> search = <span class="kw">async</span> (query) <span class="op">=></span> {
+    <span class="fn">setStatus</span>(<span class="str">"loading"</span>);
+    <span class="kw">try</span> {
+      <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`api?s=${query}`</span>);
+      <span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();
+      data.Search
+        ? <span class="fn">setStatus</span>(<span class="str">"success"</span>)
+        : <span class="fn">setStatus</span>(<span class="str">"empty"</span>);
+    } <span class="kw">catch</span> {
+      <span class="fn">setStatus</span>(<span class="str">"error"</span>);
+    }
+  };
+  <span class="kw">return</span> { results, status, search };
+}</pre></div>
+        <div class="key">
+          <p><strong>Loading</strong> = nezaket · <strong>Error</strong> = durustluk · <strong>Empty</strong> = rehberlik</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4: MovieCard -->
+    <div class="card c-purple">
+      <div class="card-h"><div class="card-n">04</div><h2>MovieCard &amp; Composition</h2><span class="tag">Props</span></div>
+      <div class="card-b">
+        <ul class="items">
+          <li>Component = <strong>veri girer, arayuz cikar</strong></li>
+          <li>Verinin nereden geldigini <strong>bilmez</strong></li>
+          <li><strong>Tekrar kullanilabilir:</strong> Favoriler sayfasinda da ayni kart</li>
+          <li><strong>Izolasyon:</strong> MovieCard bozulursa SearchBar etkilenmez</li>
+          <li><strong>Barrel export:</strong> <code>index.js</code> ile tek satirda import</li>
+        </ul>
+        <div class="cm"><pre><span class="kw">export function</span> <span class="fn">MovieCard</span>({ movie, onClick }) {
+  <span class="kw">return</span> (
+    <span class="tg">&lt;Card</span> <span class="at">hoverable</span>
+      <span class="at">onClick</span>={() <span class="op">=></span> <span class="fn">onClick</span>(movie.imdbID)}
+      <span class="at">cover</span>={<span class="tg">&lt;img</span> <span class="at">src</span>={movie.Poster} <span class="tg">/&gt;</span>}
+    <span class="tg">&gt;</span>
+      <span class="tg">&lt;Text&gt;</span>{movie.Title}<span class="tg">&lt;/Text&gt;</span>
+      <span class="tg">&lt;Tag&gt;</span>{TYPE_LABELS[movie.Type]}<span class="tg">&lt;/Tag&gt;</span>
+      <span class="tg">&lt;Text&gt;</span>{movie.Year}<span class="tg">&lt;/Text&gt;</span>
+    <span class="tg">&lt;/Card&gt;</span>
+  );
+}
+
+<span class="co">// Barrel export: components/index.js</span>
+<span class="kw">export</span> { SearchBar } <span class="kw">from</span> <span class="str">"./SearchBar"</span>;
+<span class="kw">export</span> { MovieCard } <span class="kw">from</span> <span class="str">"./MovieCard"</span>;
+<span class="co">// ... 5 tane daha</span></pre></div>
+      </div>
+    </div>
+
+    <!-- 5: Master-Detail -->
+    <div class="card c-rose">
+      <div class="card-h"><div class="card-n">05</div><h2>Master-Detail Pattern</h2><span class="tag">Modal + Hook</span></div>
+      <div class="card-b">
+        <ul class="items">
+          <li><strong>Master-Detail:</strong> Liste → Tikla → Detay</li>
+          <li>E-ticaret, Twitter, Spotify — <strong>hepsinde var</strong></li>
+          <li><code>useMovieDetail</code> — ayri hook, ayri API cagrisi</li>
+          <li><strong>Modal:</strong> Sayfayi terk etmeden detay goster</li>
+          <li><strong>Orkestrator sayfa:</strong> Is mantigi yok, hook + component birlestirir</li>
+        </ul>
+        <div class="cm"><pre><span class="co">// MovieSearchPage — Orkestrator</span>
+<span class="kw">const</span> { results, status, search } =
+  <span class="fn">useMovieSearch</span>();
+<span class="kw">const</span> { detail, fetchDetail, clearDetail } =
+  <span class="fn">useMovieDetail</span>();
+
+<span class="co">// Status'e gore dogru component</span>
+{status === <span class="str">"loading"</span> <span class="op">&amp;&amp;</span> <span class="tg">&lt;LoadingState /&gt;</span>}
+{status === <span class="str">"success"</span> <span class="op">&amp;&amp;</span> results.<span class="fn">map</span>(m <span class="op">=></span>
+  <span class="tg">&lt;MovieCard</span> <span class="at">onClick</span>={fetchDetail} <span class="tg">/&gt;</span>
+)}
+<span class="tg">&lt;MovieDetailModal</span>
+  <span class="at">detail</span>={detail}
+  <span class="at">onClose</span>={clearDetail} <span class="tg">/&gt;</span></pre></div>
+      </div>
+    </div>
+
+    <!-- 6: Ekosistem -->
+    <div class="card c-orange">
+      <div class="card-h"><div class="card-n">06</div><h2>Buyuk Resim</h2><span class="tag">Ekosistem</span></div>
+      <div class="card-b">
+        <ul class="items">
+          <li><strong>React</strong> = UI kutuphanesi (sen seciyorsun)</li>
+          <li><strong>Next.js</strong> = full-stack framework (hazir geliyor)</li>
+          <li><strong>TypeScript</strong> = component API'lerini sozlesme olarak sun</li>
+          <li><strong>AI (Copilot)</strong> = junior pair programmer, sen mimar</li>
+          <li>"AI-generated kodu anlamadan merge etmek en buyuk tehlike"</li>
+        </ul>
+        <div class="key">
+          <p><strong>"Frontend gelistirme yalnizca arayuz yazmak degil — kullanici deneyimi, veri yonetimi ve urun dusuncesiyle calismak."</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ LEVEL UP ═══ -->
+  <div class="full">
+    <h3>Bugun Ogrendigin → Profesyonel Karsiligi</h3>
+    <table class="lt">
+      <thead><tr><th>Bu Projede</th><th></th><th>Profesyonel Arac</th></tr></thead>
+      <tbody>
+        <tr><td><code>useState</code> ile local state</td><td class="arrow">→</td><td>Zustand (global state, 2 satirda store)</td></tr>
+        <tr><td><code>fetch</code> + try/catch</td><td class="arrow">→</td><td>TanStack Query (cache, retry, auto-state)</td></tr>
+        <tr><td>Manuel form validasyonu</td><td class="arrow">→</td><td>React Hook Form + Zod (schema-based)</td></tr>
+        <tr><td>JavaScript</td><td class="arrow">→</td><td>TypeScript (tip guvenligi)</td></tr>
+        <tr><td>Custom hook (<code>useMovieSearch</code>)</td><td class="arrow">→</td><td>Ayni pattern, daha buyuk olcek</td></tr>
+        <tr><td>Ant Design</td><td class="arrow">→</td><td>Ant Design, Shadcn/ui, Material UI</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══ PROJE AKISI ═══ -->
+  <div class="full">
+    <h3>Film Arama Paneli — Proje Akisi</h3>
+    <div class="flow">
+      <span class="step s-l" style="background:rgba(59,130,246,.12);color:var(--blue);">01 Proje Kurulumu + Tema</span>
+      <span class="arr">→</span>
+      <span class="step" style="background:rgba(6,182,212,.12);color:var(--cyan);">02 SearchBar + useState</span>
+      <span class="arr">→</span>
+      <span class="step" style="background:rgba(16,185,129,.12);color:var(--green);">03 API + State Triad</span>
+      <span class="arr">→</span>
+      <span class="step" style="background:rgba(167,139,250,.12);color:var(--purple);">04 MovieCard + Composition</span>
+      <span class="arr">→</span>
+      <span class="step" style="background:rgba(244,63,94,.12);color:var(--rose);">05 Detail Modal</span>
+      <span class="arr">→</span>
+      <span class="step" style="background:rgba(251,146,60,.12);color:var(--orange);">06 Ekosistem</span>
+    </div>
+    <p style="color:var(--t3);font-size:12px;margin-top:14px;font-style:italic;">"Dun bir web sayfasi yapmayi ogrendiniz. Bugun o sayfanin bir urune nasil donustugunu gordunuz. Gerisi pratik — ve pratik, merakla baslar."</p>
+  </div>
+
+  <!-- ═══ KAYNAKLAR ═══ -->
+  <div class="full">
+    <h3>Sonraki Adim — Kaynaklar</h3>
+    <div class="res-grid">
+      <a href="https://react.dev" target="_blank" rel="noopener" class="res-item">
+        <strong>React Ogren</strong>
+        <span>Resmi interaktif tutorial</span>
+        <code>react.dev</code>
+      </a>
+      <a href="https://nextjs.org/learn" target="_blank" rel="noopener" class="res-item">
+        <strong>Next.js Ogren</strong>
+        <span>Gercek proje uzerinden</span>
+        <code>nextjs.org/learn</code>
+      </a>
+      <a href="https://tanstack.com/query/latest" target="_blank" rel="noopener" class="res-item">
+        <strong>TanStack Query</strong>
+        <span>Server state yonetimi</span>
+        <code>tanstack.com/query</code>
+      </a>
+      <a href="https://react-hook-form.com" target="_blank" rel="noopener" class="res-item">
+        <strong>React Hook Form</strong>
+        <span>Performansli form yonetimi</span>
+        <code>react-hook-form.com</code>
+      </a>
+      <a href="https://zustand.docs.pmnd.rs/getting-started/introduction" target="_blank" rel="noopener" class="res-item">
+        <strong>Zustand</strong>
+        <span>Minimalist state yonetimi</span>
+        <code>docs.pmnd.rs/zustand</code>
+      </a>
+      <a href="https://react-typescript-cheatsheet.netlify.app" target="_blank" rel="noopener" class="res-item">
+        <strong>TypeScript + React</strong>
+        <span>Pratik referans</span>
+        <code>react-typescript-cheatsheet.netlify.app</code>
+      </a>
+      <a href="https://ant.design/components/overview" target="_blank" rel="noopener" class="res-item">
+        <strong>Ant Design</strong>
+        <span>Component kutuphanesi</span>
+        <code>ant.design</code>
+      </a>
+      <a href="https://www.omdbapi.com" target="_blank" rel="noopener" class="res-item">
+        <strong>OMDB API</strong>
+        <span>Film verisi API (ucretsiz key al)</span>
+        <code>omdbapi.com</code>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <p><strong>Frontend Development 102</strong> · FE Okulu · 26 Mart 2026</p>
+</div>
+
+</body>
+</html>
