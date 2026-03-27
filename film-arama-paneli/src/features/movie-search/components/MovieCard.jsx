@@ -1,7 +1,7 @@
 import { Card, Tag, Typography, Flex } from "antd";
 import { PlayCircleOutlined } from "@ant-design/icons";
 import { TYPE_COLORS, TYPE_LABELS } from "../constants";
-
+import { HeartOutlined, HeartFilled } from "@ant-design/icons";
 const { Text } = Typography;
 
 /**
@@ -17,7 +17,13 @@ const { Text } = Typography;
  * → Izolasyon: Bu component bozulursa SearchBar etkilenmez
  * → Test edilebilirlik: Sadece props ver, ciktisini kontrol et
  */
-export function MovieCard({ movie, onClick, index }) {
+export function MovieCard({
+  movie,
+  onClick,
+  index,
+  isFavorite,
+  onToggleFavorite,
+}) {
   const tc = TYPE_COLORS[movie.Type] || TYPE_COLORS.movie;
   const hasPoster = movie.Poster && movie.Poster !== "N/A";
 
@@ -57,6 +63,33 @@ export function MovieCard({ movie, onClick, index }) {
           )
         }
       >
+        <div
+          className="fav-icon"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleFavorite(movie);
+          }}
+          style={{
+            position: "relative",
+            top: 10,
+            right: 10,
+            zIndex: 3,
+            cursor: "pointer",
+            background: "rgba(0,0,0,0.6)",
+            borderRadius: "50%",
+            padding: 6,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            transition: "all 0.2s ease",
+          }}
+        >
+          {isFavorite ? (
+            <HeartFilled style={{ color: "#ff4d4f", fontSize: 16 }} />
+          ) : (
+            <HeartOutlined style={{ color: "#fff", fontSize: 16 }} />
+          )}
+        </div>
         <div style={{ padding: "12px 14px 16px" }}>
           <Text
             strong

@@ -15,7 +15,7 @@ import {
 // Hook'lar — is mantigi component'ten ayri
 import { useMovieSearch } from "./hooks/useMovieSearch";
 import { useMovieDetail } from "./hooks/useMovieDetail";
-
+import { useFavorites } from "../movie-fav/hooks/useFavorites";
 const { Header, Content, Footer } = Layout;
 const { Title, Text } = Typography;
 
@@ -44,11 +44,11 @@ export function MovieSearchPage() {
     fetchDetail,
     clearDetail,
   } = useMovieDetail();
-
+  const { favorites, toggleFavorite, isFavorite } = useFavorites();
   const [lastQuery, setLastQuery] = useState("");
   const [lastType, setLastType] = useState("");
   const [lastYear, setLastYear] = useState("");
-
+  const [view, setView] = useState("search");
   const handleSearch = (query, type, year) => {
     setLastQuery(query);
     setLastType(type);
@@ -109,31 +109,57 @@ export function MovieSearchPage() {
             onSearch={handleSearch}
             onReset={reset}
             isLoading={status === "loading"}
+            view={view}
+            setView={setView}
           />
 
           {/* Sonuc Alani — Status'e gore dogru component'i goster */}
           <div>
-            {status === "idle" && <EmptyState searched={false} />}
-            {status === "loading" && <LoadingState />}
-            {status === "error" && (
-              <ErrorState message={errorMsg} onRetry={handleRetry} />
-            )}
-            {status === "empty" && <EmptyState searched />}
-            {status === "success" && (
+            {view === "search" ? (
               <>
-                <ResultsInfo total={totalResults} query={lastQuery} />
-                <Row gutter={[16, 16]}>
-                  {results.map((movie, i) => (
+                {status === "idle" && <EmptyState searched={false} />}
+                {status === "loading" && <LoadingState />}
+                {status === "error" && (
+                  <ErrorState message={errorMsg} onRetry={handleRetry} />
+                )}
+                {status === "empty" && <EmptyState searched />}
+                {status === "success" && (
+                  <>
+                    <ResultsInfo total={totalResults} query={lastQuery} />
+                    <Row gutter={[16, 16]}>
+                      {results.map((movie, i) => (
+                        <Col key={`${movie.imdbID}-${i}`} xs={12} sm={8} md={6}>
+                          <MovieCard
+                            movie={movie}
+                            onClick={fetchDetail}
+                            index={i}
+                            isFavorite={isFavorite(movie.imdbID)}
+                            onToggleFavorite={toggleFavorite}
+                          />
+                        </Col>
+                      ))}
+                    </Row>
+                  </>
+                )}
+              </>
+            ) : (
+              <Row gutter={[16, 16]}>
+                {favorites.length === 0 ? (
+                  <Text style={{ color: "white" }}>Favori film yok</Text>
+                ) : (
+                  favorites.map((movie, i) => (
                     <Col key={`${movie.imdbID}-${i}`} xs={12} sm={8} md={6}>
                       <MovieCard
                         movie={movie}
                         onClick={fetchDetail}
                         index={i}
+                        isFavorite={true}
+                        onToggleFavorite={toggleFavorite}
                       />
                     </Col>
-                  ))}
-                </Row>
-              </>
+                  ))
+                )}
+              </Row>
             )}
           </div>
         </Space>
@@ -158,6 +184,8 @@ export function MovieSearchPage() {
         detail={detail}
         loading={detailLoading}
         onClose={clearDetail}
+        isFavorite={isFavorite(detail?.imdbID)}
+        onToggleFavorite={toggleFavorite}
       />
     </Layout>
   );

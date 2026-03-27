@@ -8,6 +8,7 @@ import {
   Flex,
   Typography,
   Grid,
+  Segmented,
 } from "antd";
 import { SearchOutlined, VideoCameraOutlined } from "@ant-design/icons";
 import { TYPE_OPTIONS, YEAR_OPTIONS } from "../constants";
@@ -31,7 +32,7 @@ const { useBreakpoint } = Grid;
  * → onSearch, onReset fonksiyonlari disaridan gelir
  * → SearchBar ne yapilacagini bilmez, sadece "ne zaman" yapilacagini bilir
  */
-export function SearchBar({ onSearch, onReset, isLoading }) {
+export function SearchBar({ onSearch, onReset, isLoading, view, setView }) {
   const [query, setQuery] = useState("");
   const [type, setType] = useState("");
   const [year, setYear] = useState("");
@@ -81,13 +82,42 @@ export function SearchBar({ onSearch, onReset, isLoading }) {
       }}
     >
       <Space orientation="vertical" size="middle" style={{ width: "100%" }}>
-        <Flex align="center" gap={8}>
+        {/* <Flex align="center" gap={8}>
           <VideoCameraOutlined style={{ fontSize: 24, color: "#f5420b" }} />
           <Title level={4} style={{ margin: 0, color: "#e2e8f0" }}>
             Film Arama Paneli
           </Title>
-        </Flex>
+        </Flex> */}
+        <Flex
+          align="center"
+          justify="space-between"
+          style={{ marginBottom: 16 }}
+        >
+          {/* SOL TARAF */}
+          <Flex align="center" gap={8}>
+            <VideoCameraOutlined style={{ fontSize: 24, color: "#f5420b" }} />
+            <Title level={4} style={{ margin: 0, color: "#e2e8f0" }}>
+              Film Arama Paneli
+            </Title>
+          </Flex>
 
+          {/* SAĞ TARAF (TOGGLE) */}
+          <Segmented
+            size="middle"
+            options={[
+              { label: "Filmler", value: "search" },
+              { label: "Favoriler", value: "favorites" },
+            ]}
+            value={view}
+            onChange={setView}
+            style={{
+              background: "#0f172a",
+              padding: 4,
+              borderRadius: 8,
+              background: "linear-gradient(135deg, #f5420b, #5532f1)",
+            }}
+          />
+        </Flex>
         <Flex gap={12} wrap="wrap" align="start">
           <div style={{ flex: "1 1 260px", minWidth: 200 }}>
             <Search
